@@ -160,7 +160,9 @@ try {
 function createRoom() {
   const T = THREE;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
+  const portrait = matchMedia('(max-width: 640px) and (orientation: portrait)');
+  const shortLandscape = matchMedia('(max-height: 480px) and (orientation: landscape)');
+  const touchScreen = matchMedia('(pointer: coarse)');
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
@@ -421,6 +423,8 @@ function createRoom() {
   printLetter(letters[0]);
 
   const paperMap = texture(surface);
+  paperMap.generateMipmaps = false;
+  paperMap.minFilter = T.LinearFilter;
   const paper = new T.PlaneGeometry(width, length, 32, 44);
   const points = paper.attributes.position;
   for (let i = 0; i < points.count; i++) {
@@ -676,7 +680,10 @@ function createRoom() {
   const hit = new T.Vector3();
   let activePointer = null, movingWithKeys = false;
   let lastStroke = 0, lastCheck = 0, glow = 0, finalHeartsDrawn = false;
-  const initialHint = hint.textContent;
+  const initialHint = () => touchScreen.matches
+    ? 'Desliza el dedo despacio. Puedes detenerte sobre una zona para revelar más tinta.'
+    : 'Pasa la vela lentamente por debajo del papel.';
+  hint.textContent = initialHint();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stored = [];
   const labelWorld = new T.Vector3();
@@ -693,7 +700,7 @@ function createRoom() {
     finalHeartsDrawn = false;
     glow = 0;
     nextButton.hidden = true;
-    hint.textContent = initialHint;
+    hint.textContent = initialHint();
     for (const puff of smoke) puff.born = -10;
     reveal.clearRect(0, 0, 920, 1090);
     cursor.set(0, paperY, length / 2 + .53);
@@ -808,7 +815,7 @@ function createRoom() {
   function move(event) {
     const bounds = stage.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width * 2 - 1;
-    const touchLift = event.pointerType === 'touch' ? 24 : 0;
+    const touchLift = event.pointerType === 'touch' ? T.MathUtils.clamp(bounds.width * .095, 27, 42) : 0;
     const y = 1 - (event.clientY - bounds.top - touchLift) / bounds.height * 2;
     ray.setFromCamera({ x, y }, camera);
     if (ray.ray.intersectPlane(level, hit)) {
@@ -866,11 +873,23 @@ function createRoom() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     aspect = w / h;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, portrait.matches ? 1.45 : 1.65));
+    if (portrait.matches || shortLandscape.matches) {
+      camera.position.set(.28, 9.35, 4.9);
+      camera.lookAt(0, .52, .18);
+    } else {
+      camera.position.set(1.12, 7.7, 6.8);
+      camera.lookAt(0, .48, .03);
+    }
+    camera.updateMatrixWorld();
     renderer.setSize(w, h, false);
   }).observe(stage);
   function frameDesk() {
-    const wide = heartStart !== null || transfer || finished;
-    const target = Math.max(7.28, (wide ? 11.6 : 6.15) / aspect);
+    const wide = transfer || finished || (!portrait.matches && heartStart !== null);
+    const closeWidth = portrait.matches ? 5.23 : 6.15;
+    const overviewWidth = portrait.matches ? 11.95 : 11.6;
+    const minHeight = portrait.matches ? 6.85 : shortLandscape.matches ? (wide ? 7.05 : 5.95) : 7.28;
+    const target = Math.max(minHeight, (wide ? overviewWidth : closeWidth) / aspect);
     viewHeight = !viewHeight || reducedMotion.matches ? target : T.MathUtils.lerp(viewHeight, target, .115);
     camera.top = viewHeight / 2;
     camera.bottom = -camera.top;
@@ -952,7 +971,7 @@ function createRoom() {
           nextButton.textContent = last ? 'Guardar la última' : 'Siguiente';
           nextButton.hidden = false;
           readButton.hidden = false;
-          hint.textContent = last ? 'Guarda la última carta en el jarrón.' : 'Toca «Siguiente» en la pila para abrir otra carta.';
+          hint.textContent = last ? 'Guarda la última carta en el jarrón.' : 'Toca «Siguiente» para abrir otra carta.';
         }
       }
     }
