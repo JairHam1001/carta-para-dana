@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Dana · A la luz de una vela</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: dark; background: #100a09; color: #fbebd2; font-family: Georgia, serif; }
+body { margin: 0; min-height: 100svh; display: grid; }
+.room { position: relative; display: grid; grid-template-rows: auto minmax(350px, 1fr) auto; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #382218, #110a0b 76%); }
+header, footer { text-align: center; position: relative; z-index: 1; }
+header { padding: clamp(20px, 4vh, 44px) 16px 0; }
+h1 { font-size: clamp(2.3rem, 6vw, 4rem); margin: 0; font-weight: normal; line-height: 1; letter-spacing: -.035em; }
+header p, footer p { margin: 10px 0; color: #dbc0a4; font-size: 1rem; }
+#scene { min-height: 0; position: relative; touch-action: none; outline-offset: -6px; cursor: grab; }
+#scene:active { cursor: grabbing; }
+#scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#next-letter { position: absolute; z-index: 2; transform: translate(-50%, -50%); color: #4c2114; background: #f0c996; border: 2px solid #855131; box-shadow: inset 0 0 11px #973d26a6, 0 0 20px #fa7d414f; border-radius: 4px 8px 5px 6px; font-size: 1.02rem; white-space: nowrap; }
+#next-letter:hover { background: #ffdfb1; }
+#next-letter:not([hidden]) { animation: ember-label .85s ease-out both; }
+@keyframes ember-label { from { opacity: .35; filter: brightness(1.9); box-shadow: inset 0 0 22px #ff5829, 0 0 30px #e96443; } to { opacity: 1; filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { #next-letter:not([hidden]) { animation: none; } }
+footer { padding: 0 12px max(14px, env(safe-area-inset-bottom)); }
+.actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+button { font: inherit; font-size: .9rem; color: #fbe4c7; background: #28191d; border: 1px solid #8d6554; border-radius: 30px; padding: 9px 15px; cursor: pointer; }
+button:hover { background: #48282e; }
+button:focus-visible, #scene:focus-visible { outline: 2px solid #ffd39e; }
+dialog { width: min(460px, 90vw); max-height: 90svh; border: 1px solid #b8946e; background: #fff0d8; color: #49281e; border-radius: 4px; padding: clamp(22px, 7vw, 42px); line-height: 1.55; }
+dialog::backdrop { background: #100809db; }
+dialog h2 { font-weight: normal; font-style: italic; font-size: 2rem; margin: 0 0 .5em; }
+dialog button { margin-top: 8px; }
+.closing { color: #8b3644; font-weight: bold; }
+@media (min-height: 540px) { .room { height: 100svh; } }
+</style>
+</head>
+<body>
+<main class="room">
+  <header><h1>Para Dana</h1><p id="chapter">Carta 1 de 4</p></header>
+  <div id="scene" tabindex="0" aria-label="Carta interactiva. Arrastra sobre el papel o mueve la vela con las flechas." aria-describedby="hint">
+    <button id="next-letter" hidden>Siguiente</button>
+  </div>
+  <footer>
+    <p id="hint" aria-live="polite">Pasa la vela lentamente por debajo del papel.</p>
+    <div class="actions">
+      <button id="music" aria-pressed="false">♫ Continuar música</button>
+      <button id="read">Leer la carta</button>
+      <button id="reset">Volver a empezar</button>
+    </div>
+  </footer>
+</main>
+<dialog id="letter">
+  <article id="letter-copy">
+  <h2>Dana, mi amor:</h2>
+  <p>A veces me guardo tantas cosas bonitas que quisiera decirte. Hoy quise escribirte algunas y dejar que las encuentres despacito.</p>
+  <p>Me gusta quererte en lo sencillo: cuando pienso en contarte algo apenas me pasa, cuando me nace preguntarte cómo va tu día, cuando me descubro sonriendo solo de pensar en ti.</p>
+  <p>Quiero aprender a decirte más seguido lo que siento. A recordarte, también en los días de siempre, lo feliz que me hace tenerte en mi vida.</p>
+  <p>Si alguna vez me faltan las palabras, vuelve a esta cartita. Te dejé aquí algo que quiero que recuerdes siempre.</p>
+  <p class="closing">TEAMOO DEMASIADO, aunque a veces no se note.</p>
+  </article>
+  <form method="dialog"><button>Volver a la vela</button></form>
+</dialog>
+<audio id="background-music" src="Treat%20You%20Better.mp3" preload="auto" loop></audio>
+<script src="three.min.js"></script>
+<script src="carta.js"></script>
+</body>
+</html>
