@@ -27,40 +27,37 @@ button { font: inherit; font-size: .9rem; color: #fbe4c7; background: #28191d; b
 button { touch-action: manipulation; }
 button:hover { background: #48282e; }
 button:focus-visible, #scene:focus-visible { outline: 2px solid #ffd39e; }
+#fullscreen { display: block; margin: 7px auto 9px; min-height: 36px; padding: 6px 13px; }
+.room:fullscreen, .room.is-immersive { width: 100%; height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.room.is-immersive { position: fixed; inset: 0; z-index: 10; }
+body.is-immersive { overflow: hidden; }
 dialog { width: min(460px, 90vw); max-height: 90svh; border: 1px solid #b8946e; background: #fff0d8; color: #49281e; border-radius: 4px; padding: clamp(22px, 7vw, 42px); line-height: 1.55; }
 dialog::backdrop { background: #100809db; }
 dialog h2 { font-weight: normal; font-style: italic; font-size: 2rem; margin: 0 0 .5em; }
 dialog button { margin-top: 8px; }
 .closing { color: #8b3644; font-weight: bold; }
 @media (min-height: 540px) { .room { height: 100svh; } }
-@media (max-width: 640px) and (orientation: portrait) {
-  .room { height: 100dvh; grid-template-rows: auto minmax(285px, 1fr) auto; min-height: max(100svh, 490px); }
-  header { padding: max(11px, env(safe-area-inset-top)) 12px 5px; }
-  h1 { font-size: clamp(2rem, 7.7vw, 2.95rem); }
-  header p { margin: 5px 0 2px; font-size: .92rem; }
-  footer { padding: 7px max(10px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-  footer p { min-height: 2.4em; margin: 0 auto 6px; max-width: 34ch; font-size: .94rem; line-height: 1.2; display: grid; place-items: center; text-wrap: balance; }
-  .actions { gap: 6px; }
-  .actions button { font-size: .88rem; min-height: 44px; padding: 6px 10px; }
-  #read:not([hidden]) { order: 3; }
-  #next-letter { left: 50% !important; top: auto !important; bottom: 8px; transform: translateX(-50%); min-width: 136px; min-height: 46px; }
-  dialog { width: min(92vw, 460px); max-height: 82dvh; padding: 20px 23px; font-size: 1.05rem; }
-  dialog form { position: sticky; bottom: 0; padding-top: 4px; background: #fff0d8; }
-  dialog button { min-height: 44px; }
+@media (max-width: 640px), (max-height: 480px) {
+  #fullscreen { min-height: 44px; }
+  :is(.room:fullscreen, .room.is-immersive) header { padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+  :is(.room:fullscreen, .room.is-immersive) h1 { font-size: clamp(1.8rem, 6vw, 2.55rem); }
+  :is(.room:fullscreen, .room.is-immersive) header p { margin: 4px 0; font-size: .9rem; }
+  :is(.room:fullscreen, .room.is-immersive) footer { padding-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  :is(.room:fullscreen, .room.is-immersive) footer p { margin: 5px 0; font-size: .91rem; }
+  :is(.room:fullscreen, .room.is-immersive) .actions { gap: 6px; }
+  :is(.room:fullscreen, .room.is-immersive) .actions button { min-height: 44px; padding-inline: 10px; }
 }
-@media (max-height: 480px) and (orientation: landscape) {
-  .room { height: 100dvh; grid-template-rows: auto minmax(190px, 1fr) auto; }
-  header { padding: 5px 14px 3px; display: flex; justify-content: center; align-items: baseline; gap: 14px; }
-  h1 { font-size: 1.78rem; }
-  header p, footer p { margin: 3px 0; font-size: .9rem; }
-  footer { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
-  .actions button, #next-letter { min-height: 40px; padding: 4px 12px; }
+@media (max-height: 440px) and (orientation: landscape) {
+  :is(.room:fullscreen, .room.is-immersive) header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  :is(.room:fullscreen, .room.is-immersive) header #fullscreen { grid-column: 2; grid-row: 1; margin: 0; }
+  :is(.room:fullscreen, .room.is-immersive) header h1 { grid-column: 1; grid-row: 1; justify-self: end; }
+  :is(.room:fullscreen, .room.is-immersive) header p { grid-column: 3; grid-row: 1; justify-self: start; }
 }
 </style>
 </head>
 <body>
 <main class="room">
-  <header><h1>Para Dana</h1><p id="chapter" aria-live="polite">Carta 1 de 4</p></header>
+  <header><h1>Para Dana</h1><p id="chapter" aria-live="polite">Carta 1 de 4</p><button id="fullscreen" type="button" aria-pressed="false">⛶ Pantalla completa</button></header>
   <div id="scene" tabindex="0" aria-label="Carta interactiva. Arrastra sobre el papel o mueve la vela con las flechas." aria-describedby="hint">
     <button id="next-letter" hidden>Siguiente</button>
   </div>
@@ -72,7 +69,6 @@ dialog button { margin-top: 8px; }
       <button id="reset">Volver a empezar</button>
     </div>
   </footer>
-</main>
 <dialog id="letter">
   <article id="letter-copy">
   <h2>Dana, mi amor:</h2>
@@ -84,8 +80,9 @@ dialog button { margin-top: 8px; }
   </article>
   <form method="dialog"><button>Volver a la vela</button></form>
 </dialog>
+</main>
 <audio id="background-music" src="Treat%20You%20Better.mp3" preload="auto" loop></audio>
 <script src="three.min.js"></script>
-<script src="carta.js?v=movil"></script>
+<script src="carta.js?v=pantalla-completa"></script>
 </body>
 </html>
