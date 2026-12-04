@@ -8,11 +8,36 @@ const chapter = document.querySelector('#chapter');
 const letterCopy = document.querySelector('#letter-copy');
 const roomElement = document.querySelector('.room');
 const fullscreenButton = document.querySelector('#fullscreen');
+const fullscreenLabel = fullscreenButton.querySelector('.fullscreen-label');
+const rotateNotice = document.querySelector('#rotate-notice');
+const handheld = matchMedia('(max-width: 640px), (max-height: 540px) and (max-width: 1024px), (pointer: coarse)');
+const portraitScreen = matchMedia('(orientation: portrait)');
+let landscapeUnavailable = false, orientationLocked = false;
 const isImmersive = () => document.fullscreenElement === roomElement || roomElement.classList.contains('is-immersive');
 function updateFullscreenButton() {
   const active = isImmersive();
+  const label = active ? 'Salir de pantalla completa' : 'Pantalla completa';
   fullscreenButton.setAttribute('aria-pressed', String(active));
-  fullscreenButton.textContent = active ? '⛶ Salir de pantalla completa' : '⛶ Pantalla completa';
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenLabel.textContent = label;
+  if (!active) {
+    landscapeUnavailable = false;
+    if (orientationLocked) {
+      orientationLocked = false;
+      try { screen.orientation.unlock(); } catch { /* The browser may have already unlocked on exit. */ }
+    }
+  }
+  rotateNotice.hidden = !active || !handheld.matches || !portraitScreen.matches || !landscapeUnavailable;
+}
+async function requestLandscape() {
+  if (!handheld.matches || !isImmersive()) return;
+  try {
+    await screen.orientation.lock('landscape');
+    orientationLocked = true;
+  } catch {
+    landscapeUnavailable = isImmersive();
+  }
+  updateFullscreenButton();
 }
 function setImmersiveFallback(active) {
   roomElement.classList.toggle('is-immersive', active);
@@ -28,15 +53,18 @@ fullscreenButton.onclick = async () => {
     try {
       if (document.fullscreenEnabled && roomElement.requestFullscreen) {
         await roomElement.requestFullscreen();
+        await requestLandscape();
         return;
       }
     } catch {
       // Some mobile browsers only allow filling the browser viewport.
     }
     setImmersiveFallback(true);
+    await requestLandscape();
   }
 };
 document.addEventListener('fullscreenchange', updateFullscreenButton);
+portraitScreen.addEventListener('change', updateFullscreenButton);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !dialog.open && roomElement.classList.contains('is-immersive')) {
     setImmersiveFallback(false);
@@ -197,7 +225,7 @@ function createRoom() {
   const T = THREE;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   const portrait = matchMedia('(max-width: 640px) and (orientation: portrait)');
-  const shortLandscape = matchMedia('(max-height: 480px) and (orientation: landscape)');
+  const shortLandscape = matchMedia('(max-height: 540px) and (orientation: landscape)');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
@@ -909,8 +937,8 @@ function createRoom() {
   function frameDesk() {
     const wide = heartStart !== null || transfer || finished;
     const full = isImmersive();
-    const closeWidth = full && portrait.matches ? 5.6 : 6.15;
-    const minHeight = full && shortLandscape.matches && !wide ? 5.95 : 7.28;
+    const closeWidth = full && portrait.matches ? 5.33 : 6.15;
+    const minHeight = full && shortLandscape.matches ? (transfer || finished ? 6.2 : 5.48) : 7.28;
     const target = Math.max(minHeight, (wide ? 11.6 : closeWidth) / aspect);
     viewHeight = !viewHeight || reducedMotion.matches ? target : T.MathUtils.lerp(viewHeight, target, .115);
     camera.top = viewHeight / 2;
